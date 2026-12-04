@@ -116,7 +116,7 @@ ALL = [('/kataskevi-eshop', 'E-shop &amp; ραντεβού'), ('/social-media', 
 PAGES = [
   dict(slug='kataskevi-eshop', crumb='E-shop', paketo='Πλήρες', service_type='Κατασκευή e-shop',
     title='Κατασκευή e-shop από 450 € | Istoselidakias',
-    desc='E-shop ή online ραντεβού για την επιχείρησή σας: καλάθι αγορών, πληρωμή με κάρτα ή αντικαταβολή και δικός σας πίνακας διαχείρισης. 450 €, χωρίς μηνιαία συνδρομή.',
+    desc='E-shop ή online ραντεβού για την επιχείρησή σας: καλάθι, πληρωμή με κάρτα ή αντικαταβολή, δικός σας πίνακας διαχείρισης. 450 €, χωρίς μηνιαία συνδρομή.',
     kicker='E-shop &amp; online ραντεβού',
     h1='Κατασκευή e-shop που πουλάει και όταν είστε κλειστά.',
     lead='Ηλεκτρονικό κατάστημα με καλάθι αγορών, πληρωμή με κάρτα ή αντικαταβολή και δικό σας πίνακα διαχείρισης. Αν δουλεύετε με ραντεβού, οι πελάτες σας τα κλείνουν online. Έτοιμο σε 7 έως 10 ημέρες.',
@@ -203,7 +203,7 @@ PAGES = [
 
   dict(slug='chatbot', crumb='Chatbot &amp; AI', paketo='AI / bot', service_type='AI chatbot και αυτοματισμοί',
     title='AI chatbot &amp; ψηφιακή γραμματεία | Istoselidakias',
-    desc='Chatbot που απαντά στους πελάτες σας όλο το 24ωρο και ψηφιακή γραμματεία που κλείνει ραντεβού και στέλνει υπενθυμίσεις. Από 290 €. Και αυτοματισμοί από 150 €.',
+    desc='Chatbot που απαντά στους πελάτες σας όλο το 24ωρο και ψηφιακή γραμματεία που κλείνει ραντεβού και στέλνει υπενθυμίσεις. Από 290 €. Αυτοματισμοί από 150 €.',
     kicker='AI &amp; αυτοματισμοί',
     h1='Chatbot και ψηφιακή γραμματεία, 24 ώρες το 24ωρο.',
     lead='Bots που απαντούν στους πελάτες σας στο site, στο Messenger και στο Instagram, κλείνουν ραντεβού στο ημερολόγιό σας και κάνουν τις επαναλαμβανόμενες δουλειές για εσάς.',
@@ -260,6 +260,40 @@ PAGES = [
     cta_title='Θέλετε να σας βρίσκουν πρώτους;', cta_text='Πείτε μας τι κάνετε και πού, και σας λέμε τι budget χρειάζεται.'),
 ]
 
+# ---------- extra content: who each service suits (links to the industry pages), why us, more FAQs, guides ----------
+INDUSTRY = {'istoselida-gia-iatreio': 'Ιατρεία', 'istoselida-gia-kommotirio': 'Κομμωτήρια', 'istoselida-gia-synergeio': 'Συνεργεία',
+            'istoselida-gia-logistiko-grafeio': 'Λογιστικά γραφεία', 'istoselida-gia-fysikotherapeftirio': 'Φυσικοθεραπευτήρια',
+            'istoselida-gia-texnikous': 'Τεχνικοί', 'istoselida-gia-katastima': 'Καταστήματα', 'istoselida-gia-pet-grooming': 'Pet grooming'}
+FOR = {
+    'kataskevi-eshop': ('Για κάθε επιχείρηση που πουλάει προϊόντα ή δουλεύει με ραντεβού.',
+                        ['istoselida-gia-katastima', 'istoselida-gia-pet-grooming', 'istoselida-gia-iatreio', 'istoselida-gia-kommotirio', 'istoselida-gia-fysikotherapeftirio']),
+    'social-media': ('Ταιριάζει σε κάθε επιχείρηση που έχει κάτι να δείξει: τη δουλειά της, τα προϊόντα της, ένα «πριν και μετά».',
+                     ['istoselida-gia-kommotirio', 'istoselida-gia-katastima', 'istoselida-gia-pet-grooming', 'istoselida-gia-synergeio', 'istoselida-gia-fysikotherapeftirio']),
+    'video': ('Για κάθε επιχείρηση που θέλει να ξεχωρίσει στα social και στις διαφημίσεις.',
+              ['istoselida-gia-katastima', 'istoselida-gia-kommotirio', 'istoselida-gia-synergeio', 'istoselida-gia-texnikous', 'istoselida-gia-pet-grooming']),
+    'chatbot': ('Ιδανικό για επιχειρήσεις που δέχονται πολλά μηνύματα και δουλεύουν με ραντεβού.',
+                ['istoselida-gia-iatreio', 'istoselida-gia-kommotirio', 'istoselida-gia-fysikotherapeftirio', 'istoselida-gia-logistiko-grafeio', 'istoselida-gia-pet-grooming']),
+    'google-ads': ('Αποδίδει περισσότερο σε επιχειρήσεις που τις ψάχνουν τη στιγμή που τις χρειάζονται.',
+                   ['istoselida-gia-texnikous', 'istoselida-gia-synergeio', 'istoselida-gia-iatreio', 'istoselida-gia-logistiko-grafeio', 'istoselida-gia-katastima']),
+}
+WHY = [('person', 'Μιλάτε απευθείας μαζί μας', 'Χωρίς τηλεφωνικά κέντρα και ενδιάμεσους. Μιλάτε με αυτούς που κάνουν τη δουλειά.'),
+       ('tag', 'Τιμές που ξέρετε από πριν', 'Χωρίς ψιλά γράμματα και κρυφές χρεώσεις.'),
+       ('spark', 'Μεράκι, όχι ξεπέτα', 'Είμαστε νέα ομάδα και κάθε δουλειά μετράει για εμάς.')]
+MORE_FAQ = {
+    'kataskevi-eshop': [('Μπορώ να έχω online ραντεβού αντί για e-shop;', 'Ναι. Το Πλήρες πακέτο είναι είτε e-shop είτε online κλείσιμο ραντεβού, ανάλογα με το τι χρειάζεται η επιχείρησή σας, με τον ίδιο πίνακα διαχείρισης.'),
+                        ('Τι γίνεται αν θέλω να σταματήσω;', 'Δεν υπάρχει δέσμευση. Αν δεν ανανεώσετε την ετήσια χρέωση, το e-shop σταματά να είναι online, αλλά το domain μένει δικό σας.')],
+    'social-media': [('Σε ποια social δουλεύετε;', 'Σε Facebook και Instagram. Τα reels που φτιάχνουμε μπορείτε να τα ανεβάσετε και στο TikTok.'),
+                     ('Σε πόσο καιρό φαίνονται αποτελέσματα;', 'Τα social χτίζονται σταδιακά. Συνήθως, μετά από 2 με 3 μήνες τακτικών αναρτήσεων, βλέπετε περισσότερες αντιδράσεις και μηνύματα. Για πιο γρήγορα αποτελέσματα, υπάρχει η διαφήμιση στο Facebook και στο Instagram.')],
+    'video': [('Πού μπορώ να χρησιμοποιήσω το βίντεο;', 'Στο Instagram, στο Facebook, στο TikTok, στο YouTube, στο site σας και στις διαφημίσεις σας. Σας το δίνουμε στις διαστάσεις που χρειάζεται κάθε πλατφόρμα.'),
+              ('Σε ποια γλώσσα γίνεται το voice over;', 'Στα ελληνικά ή στα αγγλικά, με φυσική, επαγγελματική φωνή. Διαλέγετε εσείς αν θα είναι ανδρική ή γυναικεία.')],
+    'chatbot': [('Από πού ξέρει το bot τι να απαντήσει;', 'Από τις πληροφορίες που του δίνουμε μαζί σας: υπηρεσίες, τιμές, ωράριο, διαδικασίες και τις ερωτήσεις που ακούτε συχνότερα. Όταν αλλάζει κάτι, το ενημερώνουμε.'),
+                ('Τι γίνεται με τα προσωπικά δεδομένα;', 'Το bot ζητά μόνο όσα στοιχεία χρειάζονται, π.χ. όνομα και τηλέφωνο για ένα ραντεβού, και τα στέλνει μόνο σε εσάς. Φροντίζουμε να είναι σύμφωνο με τον ΓΚΠΔ.')],
+    'google-ads': [('Μπορώ να σταματήσω όποτε θέλω;', 'Ναι, χωρίς δέσμευση. Μπορείτε να σταματήσετε ή να αλλάξετε το budget όποτε θέλετε.'),
+                   ('Κάνετε και διαφήμιση στο Facebook και στο Instagram;', 'Ναι, με τις ίδιες τιμές: 120&nbsp;€ για το στήσιμο της καμπάνιας και 40&nbsp;€ τον μήνα για τη διαχείριση. Το κόστος της διαφήμισης το πληρώνετε απευθείας στο Facebook.')],
+}
+GUIDE_LINKS = [('/odigoi/poso-kostizei-mia-istoselida', 'Πόσο κοστίζει μια ιστοσελίδα'), ('/odigoi/google-maps-gia-epixeiriseis', 'Google Maps για επιχειρήσεις'),
+               ('/odigoi/ti-prepei-na-exei-ena-site', 'Τι πρέπει να έχει ένα site')]
+
 PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.6 9.5 2l1.9 4.6-2.3 1.6a12 12 0 0 0 6.7 6.7l1.6-2.3 4.6 1.9-.6 2.9c-.2 1.1-1.2 1.9-2.3 1.9C10 19.3 4.7 14 4.7 4.9c0-1.1.8-2.1 1.9-2.3z"/></svg>'
 
 FOOTER = '''  <footer class="foot">
@@ -286,7 +320,12 @@ def services_links(current=None):
     return ''.join(f'<a href="{u}"{" aria-current=\"page\"" if u == current else ""}>{n}</a>' for u, n in ALL)
 
 def page(p):
+    p = dict(p, faq=p['faq'] + MORE_FAQ.get(p['slug'], []))
     url = f'{SITE}/{p["slug"]}'
+    for_text, for_slugs = FOR[p['slug']]
+    tags = ''.join(f'<a href="/{s}">{INDUSTRY[s]}</a>' for s in for_slugs)
+    why = '\n'.join(f'        <li>{icon(i)}<b>{t}</b><span>{d}</span></li>' for i, t, d in WHY)
+    guides = ''.join(f'<a href="{u}">{n}</a>' for u, n in GUIDE_LINKS)
     feats = '\n'.join(f'        <li>{icon(i)}<b>{t}</b><span>{d}</span></li>' for i, t, d in p['feats'])
     rows = '\n'.join(f'            <li class="svc__row"><span><b>{n}</b><small>{d}</small></span><em>{pr}{f"<small>{per}</small>" if per else ""}</em></li>'
                      for n, d, pr, per, _ in p['prices'])
@@ -376,6 +415,12 @@ def page(p):
     </section>
 
     <section class="sp-sec">
+      <h2>Για ποιες επιχειρήσεις ταιριάζει.</h2>
+      <p class="sp-intro">{for_text}</p>
+      <nav class="sp-tags" aria-label="Κλάδοι">{tags}</nav>
+    </section>
+
+    <section class="sp-sec">
       <div class="sp-prices">
         <div class="sp-prices__head">
           <h2>Τιμές</h2>
@@ -397,6 +442,13 @@ def page(p):
       </ol>
     </section>
 
+    <section class="sp-sec">
+      <h2>Γιατί εμάς.</h2>
+      <ul class="sp-feats">
+{why}
+      </ul>
+    </section>
+
     <section class="faq">
       <div class="section-head">
         <div class="section-head__title"><h2>Συχνές ερωτήσεις</h2></div>
@@ -414,6 +466,7 @@ def page(p):
         <a class="btn btn--line" href="{TEL}">Καλέστε 211 218 6538</a>
       </div>
       <nav class="sp-more" aria-label="Άλλες υπηρεσίες"><span>Δείτε και:</span>{more}</nav>
+      <nav class="sp-more" aria-label="Οδηγοί"><span>Οδηγοί:</span>{guides}</nav>
     </section>
   </main>
 
