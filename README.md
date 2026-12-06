@@ -34,12 +34,6 @@ In `index.html`:
 - The interest form in «Επικοινωνία» is sent by Web3Forms (web3forms.com) to the email the access key was created with. The key is the `access_key` hidden input in `index.html`; get a new one at web3forms.com to change the receiving address.
 - The FAQ answers are drafts: check them, especially «Τι γίνεται αν σταματήσω;»
 
-## SEO
-
-- Canonical address: `https://istoselidakias.gr/` (canonical link, `og:url`, sitemap, structured data in `index.html`).
-- Link preview image for Viber / WhatsApp / Facebook: `assets/og-image.jpg` (1200×630).
-- After the domain is live, add it to Google Search Console and submit `https://istoselidakias.gr/sitemap.xml`.
-
 ## Editing
 
 - Text: edit the HTML directly. Demo buttons and links all point to `#` on purpose.
@@ -76,6 +70,9 @@ Run `npm run bust` after editing `tags.js` or `main.js`.
 
 ## SEO
 
+- Canonical address: `https://istoselidakias.gr/` (canonical link, `og:url`, sitemap, structured data in `index.html`).
+- Link preview image for Viber / WhatsApp / Facebook: `assets/og-image.jpg` (1200×630).
+- Google Search Console: resubmit `https://istoselidakias.gr/sitemap.xml` after adding pages.
 - `<title>`/description target «κατασκευή ιστοσελίδων / e-shop» for all of Greece (no single city); the share preview (`og:title`) is «Istoselidakias – Ιστοσελίδες, social media, βίντεο & AI bots».
 - JSON-LD `@graph`: `WebSite`, `ProfessionalService` (phone, area served: Greece, offers with prices) and `FAQPage` (generated from the FAQ text; keep them in sync when the FAQ changes).
 - The landing pages each have their own title, description and JSON-LD: 5 service pages, 8 industry pages (built around the demos) and the guides in `odigoi/`. To change them, edit `scripts/service-pages.py` or `scripts/content-pages.py`, run it, then run `npm run bust`.
