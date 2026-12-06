@@ -2,6 +2,19 @@
 <html lang="el">
 <head>
   <meta charset="utf-8">
+  <!-- google-tag:start (from scripts/google-tag.html, added by `npm run tag`: edit it there) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    // Consent Mode v2: everything stays denied until the visitor accepts in the cookie banner (assets/tags.js).
+    gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500});
+    // A visitor who already accepted on an earlier visit: grant before the config call, so this page view counts.
+    try { if (localStorage.getItem('istoselidakias-consent') === 'granted') gtag('consent', 'update', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted'}); } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'AW-18576739572');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18576739572"></script>
+  <!-- google-tag:end -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Κατασκευή ιστοσελίδων, social media &amp; AI | Istoselidakias</title>
   <meta name="description" content="Ιστοσελίδες και e-shop από 290 €, χωρίς μηνιαία συνδρομή. Social media, βίντεο με voice over και AI chatbots για κάθε επιχείρηση σε όλη την Ελλάδα.">
@@ -812,7 +825,7 @@
     <button class="lb__nav lb__nav--next" type="button" aria-label="Επόμενο δείγμα"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
   </dialog>
 
-  <script src="assets/tags.js?v=52ae5e5a8b" defer></script>
-  <script src="assets/main.js?v=15dec5157f" defer></script>
+  <script src="assets/tags.js?v=589dbce73b" defer></script>
+  <script src="assets/main.js?v=2e31f76e6b" defer></script>
 </body>
 </html>

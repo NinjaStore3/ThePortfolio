@@ -481,3 +481,6 @@ if __name__ == '__main__':
     for p in PAGES:
         (ROOT / f'{p["slug"]}.html').write_text(page(p), encoding='utf-8')
         print('wrote', p['slug'] + '.html', '| title', len(text(p['title'])), '| desc', len(text(p['desc'])))
+    # the Google tag lives in scripts/google-tag.html; put it in the pages just written
+    import subprocess
+    subprocess.run(['node', str(ROOT / 'scripts' / 'add-google-tag.mjs')], check=True)
