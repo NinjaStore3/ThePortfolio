@@ -168,7 +168,8 @@
         var done = form.querySelector('.cform__done');
         form.classList.add('is-sent');
         done.hidden = false;
-        if (window.siteTrack) window.siteTrack('lead');
+        // Google Ads «lead» conversion: only here, after Web3Forms answered success (see assets/tags.js).
+        if (typeof window.siteTrack === 'function') window.siteTrack('lead');
         done.focus();
       })
       .catch(function (err) {

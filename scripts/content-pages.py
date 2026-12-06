@@ -572,3 +572,6 @@ if __name__ == '__main__':
         print('wrote odigoi/' + g['slug'], '| title', len(text(g['title'])), '| desc', len(text(g['desc'])))
     (ROOT / 'odigoi' / 'index.html').write_text(guides_index(), encoding='utf-8')
     print('wrote odigoi/index')
+    # the Google tag lives in scripts/google-tag.html; put it in the pages just written
+    import subprocess
+    subprocess.run(['node', str(ROOT / 'scripts' / 'add-google-tag.mjs')], check=True)
