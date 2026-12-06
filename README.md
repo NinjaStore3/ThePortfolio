@@ -5,7 +5,7 @@ Plain HTML + CSS, a few lines of vanilla JS, no build step. All copy is in Greek
 
 ```
 /
-├─ index.html               portfolio (indexable)
+├─ index.html               portfolio (indexable); also the source of prices and the contact form for the landing pages
 ├─ assets/                  portfolio css, js, fonts (Inter), logo.svg / logo-light.svg / favicon.svg
 │  └─ shots/                generated screenshots ({slug}-desktop/-mobile[-thumb].webp)
 ├─ demos/
@@ -19,7 +19,7 @@ Plain HTML + CSS, a few lines of vanilla JS, no build step. All copy is in Greek
 ├─ scripts/og-image.mjs     renders assets/og-image.jpg, the link preview image
 ├─ scripts/google-tag.html  the Google tag with Consent Mode v2 (the only copy)
 ├─ scripts/add-google-tag.mjs  puts it in the <head> of every page (npm run tag)
-├─ scripts/service-pages.py generates the 5 service pages
+├─ scripts/service-pages.py generates the service pages (kataskevi-istoselidas, kataskevi-eshop, social-media, …)
 ├─ scripts/content-pages.py generates the 8 industry pages and odigoi/ (guides)
 ├─ tools/                   social media material (intro video, Instagram posts), noindex
 ├─ _headers, robots.txt     Cloudflare Pages (robots.txt points to sitemap.xml)
@@ -62,11 +62,11 @@ The script also writes `-thumb` versions (top of the page) for the portfolio car
 - **Consent banner.** `assets/tags.js` shows the cookie banner, with «Αποδοχή» and «Απόρριψη» given the same weight. The choice is stored in `localStorage`, and «Ρυθμίσεις cookies» in the footer reopens the banner. The choice updates consent to `granted` or `denied`.
 - **Conversions.** `assets/tags.js` also holds the conversion labels:
   - `call` (`EC0LCP_b_LgdEPSZippF`) fires on any tap on a `tel:` link, through one click listener on `document`.
-  - `lead` (`mJKcCPzb_LgdEPSZippF`) is sent by `assets/main.js` only after Web3Forms answers success.
+  - `lead` (`mJKcCPzb_LgdEPSZippF`) is sent by `assets/form.js` only after Web3Forms answers success. The same form and script are on the home page, `/kataskevi-istoselidas`, `/kataskevi-eshop` and every `/istoselida-gia-*` page.
 - **Ad blockers.** Every `gtag` call is guarded with `typeof gtag === 'function'`, so the site keeps working when the tag is blocked.
 - **Verify.** Use Tag Assistant, or DevTools → Network filtered on `googleadservices` or `ccm`, and look for the label. In those requests, `gcs=G100` means consent is denied and `G111` means it was granted.
 
-Run `npm run bust` after editing `tags.js` or `main.js`.
+Run `npm run bust` after editing `tags.js` or `form.js`.
 
 ## SEO
 
@@ -75,7 +75,9 @@ Run `npm run bust` after editing `tags.js` or `main.js`.
 - Google Search Console: resubmit `https://istoselidakias.gr/sitemap.xml` after adding pages.
 - `<title>`/description target «κατασκευή ιστοσελίδων / e-shop» for all of Greece (no single city); the share preview (`og:title`) is «Istoselidakias – Ιστοσελίδες, social media, βίντεο & AI bots».
 - JSON-LD `@graph`: `WebSite`, `ProfessionalService` (phone, area served: Greece, offers with prices) and `FAQPage` (generated from the FAQ text; keep them in sync when the FAQ changes).
-- The landing pages each have their own title, description and JSON-LD: 5 service pages, 8 industry pages (built around the demos) and the guides in `odigoi/`. To change them, edit `scripts/service-pages.py` or `scripts/content-pages.py`, run it, then run `npm run bust`.
+- The landing pages each have their own title, description and JSON-LD: 6 service pages, 8 industry pages (built around the demos) and the guides in `odigoi/`. To change them, edit `scripts/service-pages.py` or `scripts/content-pages.py`, run it, then run `npm run bust`.
+- The home page is the source for the landing pages. `/kataskevi-istoselidas` (the Google Ads landing page for the Βασικό package) takes its prices, package details, timeline, «Πώς δουλεύουμε» steps and FAQ answers from `index.html`. After changing a price or the form there, run both page scripts again.
+- The contact form on the landing pages is copied from `index.html`. Each copy has a hidden «Σελίδα» field with the page's address, so every email says which page the lead came from, and the page's package is preselected.
 - `sitemap.xml` lists every indexable page; demos and `tools/` are `noindex`.
 - `_headers` adds `X-Robots-Tag: noindex` on `*.pages.dev`, security headers and long caching for the versioned CSS/JS and fonts.
 - `404.html` (noindex) stops Cloudflare Pages from serving the home page for unknown URLs.

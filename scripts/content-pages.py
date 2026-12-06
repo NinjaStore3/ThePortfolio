@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location('sp', ROOT / 'scripts' / 'service-pages.py')
 SP = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(SP)
 SITE, TEL, icon, text, cta, PHONE_SVG = SP.SITE, SP.TEL, SP.icon, SP.text, SP.cta, SP.PHONE_SVG
-ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>'
+ARROW, DEMOS, demo_card, device = SP.ARROW, SP.DEMOS, SP.demo_card, SP.device
 DATE, DATE_GR = '2026-12-04', '4 Δεκεμβρίου 2026'
 
 BIZ = {'@type': 'ProfessionalService', '@id': f'{SITE}/#business', 'name': 'Istoselidakias', 'url': f'{SITE}/',
@@ -20,7 +20,7 @@ BIZ = {'@type': 'ProfessionalService', '@id': f'{SITE}/#business', 'name': 'Isto
        'address': {'@type': 'PostalAddress', 'addressCountry': 'GR'},
        'sameAs': ['https://www.instagram.com/istoselidakias.gr/', 'https://www.facebook.com/profile.php?id=61596532544969']}
 
-def page_head(title, desc, url, ld):
+def page_head(title, desc, url, ld, contact='/#epikoinonia'):
     return f'''<!doctype html>
 <html lang="el">
 <head>
@@ -57,17 +57,17 @@ def page_head(title, desc, url, ld):
       <a class="brand" href="/"><img src="/assets/logo.svg" width="256" height="48" alt="Istoselidakias"></a>
       <div class="top__end">
         <a class="top__phone" href="{TEL}" aria-label="Τηλέφωνο 211 218 6538">{PHONE_SVG}<span>211 218 6538</span></a>
-        <a class="btn btn--ink btn--sm" href="/#epikoinonia">Επικοινωνία</a>
+        <a class="btn btn--ink btn--sm" href="{contact}">Επικοινωνία</a>
       </div>
     </div>
   </header>
 '''
 
-def page_foot():
+def page_foot(form=False):
     return f'''
 {SP.FOOTER.replace('{services}', SP.services_links())}
 
-  <script src="/assets/tags.js" defer></script>
+  <script src="/assets/tags.js" defer></script>{SP.FORM_JS if form else ''}
 </body>
 </html>
 '''
@@ -83,18 +83,6 @@ def crumbs_ld(items):
 
 # ------------------------------------------------------------------ industries
 
-DEMOS = {
-    '01-butcher': ('«Το Κοπίδι»', 'Κρεοπωλείο, με online παραγγελίες'),
-    '02-pediatrician': ('«Δρ. Μυρτώ Καλλέργη»', 'Παιδίατρος, με κλείσιμο ραντεβού'),
-    '03-dermatologist': ('«Αλκυόνη Δερματολογία»', 'Δερματολογικό ιατρείο'),
-    '04-hair': ('«Μετάξι hair studio»', 'Κομμωτήριο, με τιμοκατάλογο'),
-    '05-plumber': ('«Ροή Υδραυλικές Εργασίες»', 'Υδραυλικός, με μεγάλο κουμπί κλήσης'),
-    '06-aircon': ('«Ψύχρα Κλιματισμός»', 'Τεχνικός κλιματισμού, με πακέτα εποχής'),
-    '07-garage': ('«Πιστόνι Garage»', 'Συνεργείο, με εργασίες και τιμές'),
-    '08-physio': ('«Ανάταση Φυσικοθεραπεία»', 'Φυσικοθεραπευτήριο'),
-    '09-accountant': ('«Μέτρον Λογιστικές Υπηρεσίες»', 'Λογιστικό γραφείο'),
-    '10-groomer': ('«Αφράτο Grooming»', 'Grooming σκύλων, με τιμές ανά μέγεθος'),
-}
 BASIC = ('Βασικό πακέτο', 'Site λίγων σελίδων, με κλήση, Viber, χάρτη και ωράριο', '290&nbsp;€', 'εφάπαξ', 290)
 FULL = ('Πλήρες πακέτο', 'Με online ραντεβού ή παραγγελίες και πίνακα διαχείρισης', '450&nbsp;€', 'εφάπαξ', 450)
 SECRETARY = ('Ψηφιακή γραμματεία', 'Απαντά στα μηνύματα, κλείνει ραντεβού και στέλνει υπενθυμίσεις', '490&nbsp;€', '+ 39&nbsp;€ τον μήνα', 490)
@@ -109,7 +97,7 @@ STEPS = [('Μιλάμε για 10 λεπτά', 'Στο τηλέφωνο, μας 
 READY = ('Σε πόσο καιρό είναι έτοιμο το site;', 'Συνήθως σε 7 έως 10 ημέρες, από τη στιγμή που θα έχουμε κείμενα και φωτογραφίες. Αν δεν τα έχετε έτοιμα, τα ετοιμάζουμε μαζί.')
 
 INDUSTRIES = [
-  dict(slug='istoselida-gia-iatreio', label='Ιατρεία', crumb='Ιστοσελίδα για ιατρείο', audience='Ιατρεία και οδοντιατρεία',
+  dict(slug='istoselida-gia-iatreio', paketo='Πλήρες', label='Ιατρεία', crumb='Ιστοσελίδα για ιατρείο', audience='Ιατρεία και οδοντιατρεία',
     title='Ιστοσελίδα για ιατρείο από 290 € | Istoselidakias',
     desc='Ιστοσελίδα για ιατρείο και οδοντιατρείο: ωράριο, χάρτης, κλήση με ένα πάτημα και online ραντεβού. Από 290 €, χωρίς μηνιαία συνδρομή.',
     kicker='Ιατρεία &amp; οδοντιατρεία', h1='Ιστοσελίδα για ιατρείο, με online ραντεβού.',
@@ -130,7 +118,7 @@ INDUSTRIES = [
          READY],
     others='Ιατρεία, οδοντιατρεία, διαγνωστικά κέντρα και κάθε επαγγελματία υγείας που δουλεύει με ραντεβού.'),
 
-  dict(slug='istoselida-gia-kommotirio', label='Κομμωτήρια', crumb='Ιστοσελίδα για κομμωτήριο', audience='Κομμωτήρια, κουρεία και κέντρα ομορφιάς',
+  dict(slug='istoselida-gia-kommotirio', paketo='Πλήρες', label='Κομμωτήρια', crumb='Ιστοσελίδα για κομμωτήριο', audience='Κομμωτήρια, κουρεία και κέντρα ομορφιάς',
     title='Ιστοσελίδα για κομμωτήριο από 290 € | Istoselidakias',
     desc='Ιστοσελίδα για κομμωτήριο και κουρείο: τιμοκατάλογος, φωτογραφίες από τις δουλειές σας, online ραντεβού και σύνδεση με το Instagram. Από 290 €.',
     kicker='Κομμωτήρια &amp; κουρεία', h1='Ιστοσελίδα για κομμωτήριο, που γεμίζει το πρόγραμμα.',
@@ -151,7 +139,7 @@ INDUSTRIES = [
          READY],
     others='Κομμωτήρια, κουρεία, κέντρα αισθητικής, νυχιών και μασάζ.'),
 
-  dict(slug='istoselida-gia-synergeio', label='Συνεργεία', crumb='Ιστοσελίδα για συνεργείο', audience='Συνεργεία αυτοκινήτων και μοτοσυκλετών',
+  dict(slug='istoselida-gia-synergeio', paketo='Βασικό', label='Συνεργεία', crumb='Ιστοσελίδα για συνεργείο', audience='Συνεργεία αυτοκινήτων και μοτοσυκλετών',
     title='Ιστοσελίδα για συνεργείο αυτοκινήτων | Istoselidakias',
     desc='Ιστοσελίδα για συνεργείο αυτοκινήτων: εργασίες με ενδεικτικές τιμές, ραντεβού για service, φωτογραφίες και κλήση με ένα πάτημα. Από 290 €.',
     kicker='Συνεργεία', h1='Ιστοσελίδα για συνεργείο, για να σας καλούν πρώτους.',
@@ -172,7 +160,7 @@ INDUSTRIES = [
          READY],
     others='Συνεργεία αυτοκινήτων και μοτοσυκλετών, φανοποιεία, βουλκανιζατέρ και ηλεκτρολόγους αυτοκινήτων.'),
 
-  dict(slug='istoselida-gia-logistiko-grafeio', label='Λογιστικά γραφεία', crumb='Ιστοσελίδα για λογιστικό γραφείο', audience='Λογιστικά και φοροτεχνικά γραφεία',
+  dict(slug='istoselida-gia-logistiko-grafeio', paketo='Βασικό', label='Λογιστικά γραφεία', crumb='Ιστοσελίδα για λογιστικό γραφείο', audience='Λογιστικά και φοροτεχνικά γραφεία',
     title='Ιστοσελίδα για λογιστικό γραφείο | Istoselidakias',
     desc='Ιστοσελίδα για λογιστικό γραφείο: υπηρεσίες ανά τύπο πελάτη, ημερολόγιο προθεσμιών, λίστα δικαιολογητικών και φόρμα επικοινωνίας. Από 290 €.',
     kicker='Λογιστικά γραφεία', h1='Ιστοσελίδα για λογιστικό γραφείο, που απαντά πριν σας ρωτήσουν.',
@@ -193,7 +181,7 @@ INDUSTRIES = [
          READY],
     others='Λογιστικά και φοροτεχνικά γραφεία, συμβούλους επιχειρήσεων και γραφεία μισθοδοσίας.'),
 
-  dict(slug='istoselida-gia-fysikotherapeftirio', label='Φυσικοθεραπευτήρια', crumb='Ιστοσελίδα για φυσικοθεραπευτήριο', audience='Φυσικοθεραπευτήρια και κέντρα αποκατάστασης',
+  dict(slug='istoselida-gia-fysikotherapeftirio', paketo='Βασικό', label='Φυσικοθεραπευτήρια', crumb='Ιστοσελίδα για φυσικοθεραπευτήριο', audience='Φυσικοθεραπευτήρια και κέντρα αποκατάστασης',
     title='Ιστοσελίδα για φυσικοθεραπευτήριο | Istoselidakias',
     desc='Ιστοσελίδα για φυσικοθεραπευτήριο: τι αντιμετωπίζετε, πώς γίνεται η θεραπεία, ωράριο, online ραντεβού και κλήση με ένα πάτημα. Από 290 €.',
     kicker='Φυσικοθεραπευτήρια', h1='Ιστοσελίδα για φυσικοθεραπευτήριο, που εμπνέει εμπιστοσύνη.',
@@ -214,7 +202,7 @@ INDUSTRIES = [
          READY],
     others='Φυσικοθεραπευτήρια, κέντρα αποκατάστασης, οστεοπαθητικούς και χειροπράκτες.'),
 
-  dict(slug='istoselida-gia-texnikous', label='Τεχνικοί', crumb='Ιστοσελίδα για τεχνικούς', audience='Υδραυλικοί, ηλεκτρολόγοι, ψυκτικοί και τεχνικοί',
+  dict(slug='istoselida-gia-texnikous', paketo='Βασικό', label='Τεχνικοί', crumb='Ιστοσελίδα για τεχνικούς', audience='Υδραυλικοί, ηλεκτρολόγοι, ψυκτικοί και τεχνικοί',
     title='Ιστοσελίδα για υδραυλικούς &amp; τεχνικούς | Istoselidakias',
     desc='Ιστοσελίδα για υδραυλικούς, ηλεκτρολόγους, ψυκτικούς και τεχνικούς: μεγάλο κουμπί κλήσης, ενδεικτικές τιμές και περιοχές εξυπηρέτησης. Από 290 €.',
     kicker='Υδραυλικοί, ηλεκτρολόγοι, τεχνικοί', h1='Ιστοσελίδα για τεχνικούς, για να χτυπάει το τηλέφωνο.',
@@ -235,7 +223,7 @@ INDUSTRIES = [
          READY],
     others='Υδραυλικούς, ηλεκτρολόγους, ψυκτικούς, τεχνικούς κλιματισμού, ελαιοχρωματιστές και συνεργεία ανακαινίσεων.'),
 
-  dict(slug='istoselida-gia-katastima', label='Καταστήματα', crumb='Ιστοσελίδα για κατάστημα', audience='Καταστήματα τροφίμων, ρούχων και λιανικής',
+  dict(slug='istoselida-gia-katastima', paketo='Πλήρες', label='Καταστήματα', crumb='Ιστοσελίδα για κατάστημα', audience='Καταστήματα τροφίμων, ρούχων και λιανικής',
     title='Ιστοσελίδα &amp; e-shop για κατάστημα | Istoselidakias',
     desc='Ιστοσελίδα και e-shop για κρεοπωλεία, φούρνους, καταστήματα τροφίμων και ρούχων: προσφορές, παραγγελίες online ή με Viber, χάρτης και ωράριο. Από 290 €.',
     kicker='Καταστήματα', h1='Ιστοσελίδα και e-shop για το κατάστημά σας.',
@@ -256,7 +244,7 @@ INDUSTRIES = [
          READY],
     others='Κρεοπωλεία, φούρνους, μανάβικα, ζαχαροπλαστεία, καταστήματα ρούχων, δώρων και κάθε κατάστημα λιανικής.'),
 
-  dict(slug='istoselida-gia-pet-grooming', label='Pet grooming', crumb='Ιστοσελίδα για pet grooming', audience='Pet grooming και pet shops',
+  dict(slug='istoselida-gia-pet-grooming', paketo='Βασικό', label='Pet grooming', crumb='Ιστοσελίδα για pet grooming', audience='Pet grooming και pet shops',
     title='Ιστοσελίδα για pet grooming &amp; pet shop | Istoselidakias',
     desc='Ιστοσελίδα για grooming σκύλων και pet shop: τιμές ανά μέγεθος, πώς γίνεται το grooming, ραντεβού με Viber ή online. Από 290 €.',
     kicker='Pet grooming &amp; pet shops', h1='Ιστοσελίδα για pet grooming, που κερδίζει τους ιδιοκτήτες.',
@@ -278,18 +266,6 @@ INDUSTRIES = [
     others='Pet grooming, pet shops, εκπαιδευτές σκύλων και ξενοδοχεία κατοικιδίων.'),
 ]
 
-def demo_card(slug):
-    name, kind = DEMOS[slug]
-    return (f'<a class="sp-demo" href="/demos/{slug}/" target="_blank" rel="noopener">'
-            f'<img src="/assets/shots/{slug}-desktop-thumb.webp" width="960" height="600" alt="Δείγμα: {text(name)}, {kind.lower()}" loading="lazy">'
-            f'<span><b>{name}</b><small>{kind}</small><em>Δείτε το δείγμα {ARROW}</em></span></a>')
-
-def device(slug):
-    return ('<div class="sp-device"><div class="sp-device__browser">'
-            f'<span class="stage__bar"><i></i><i></i><i></i><span class="stage__url">istoselidakias.gr/demos/<b>{slug}</b></span></span>'
-            f'<img src="/assets/shots/{slug}-desktop-thumb.webp" width="960" height="600" alt="" fetchpriority="high"></div>'
-            f'<span class="sp-device__phone"><img src="/assets/shots/{slug}-mobile-thumb.webp" width="390" height="844" alt=""></span></div>')
-
 def industry_page(p):
     url = f'{SITE}/{p["slug"]}'
     feats = '\n'.join(f'        <li>{icon(i)}<b>{t}</b><span>{d}</span></li>' for i, t, d in p['feats'])
@@ -302,7 +278,8 @@ def industry_page(p):
          'areaServed': {'@type': 'Country', 'name': 'Ελλάδα'}, 'audience': {'@type': 'BusinessAudience', 'name': p['audience']},
          'offers': [{'@type': 'Offer', 'name': text(n), 'description': text(d), 'price': str(v), 'priceCurrency': 'EUR'} for n, d, _, _, v in p['prices']]},
         crumbs_ld([('Αρχική', f'{SITE}/'), (text(p['crumb']), url)]), faq_ld(p['faq'])]}
-    return page_head(p['title'], p['desc'], url, ld) + f'''
+    more = f'<nav class="sp-more" aria-label="Άλλοι κλάδοι"><span>Και για:</span>{others}</nav>'
+    return page_head(p['title'], p['desc'], url, ld, contact='#epikoinonia') + f'''
   <main class="sp">
     <section class="sp-hero">
       <div class="sp-hero__text">
@@ -312,7 +289,7 @@ def industry_page(p):
         <p class="sp-hero__lead">{p['lead']}</p>
         <p class="sp-from">από 290&nbsp;€ · χωρίς μηνιαία συνδρομή</p>
         <div class="sp-hero__actions">
-          <a class="btn btn--accent" href="/#epikoinonia">Ζητήστε προσφορά</a>
+          <a class="btn btn--accent" href="#epikoinonia">Ζητήστε προσφορά</a>
           <a class="btn btn--line" href="{TEL}">Καλέστε 211 218 6538</a>
         </div>
       </div>
@@ -328,7 +305,7 @@ def industry_page(p):
 
     <section class="sp-sec">
       <h2>{'Δείγματα' if len(p['demos']) > 1 else 'Δείγμα'} από τη δουλειά μας.</h2>
-      <p class="sp-intro">Πατήστε σε ένα δείγμα για να το δείτε ολόκληρο, σε υπολογιστή και σε κινητό. Φτιάχνουμε το ίδιο και για {p['others'][0].lower()}{p['others'][1:]}</p>
+      <p class="sp-intro">{SP.DEMO_HINT} Φτιάχνουμε το ίδιο και για {p['others'][0].lower()}{p['others'][1:]}</p>
       <div class="sp-demos">{''.join(demo_card(s) for s in p['demos'])}</div>
     </section>
 
@@ -363,17 +340,9 @@ def industry_page(p):
       </div>
     </section>
 
-    <section class="sp-cta">
-      <h2>Ας φτιάξουμε το δικό σας site.</h2>
-      <p>Πείτε μας για την επιχείρησή σας και σας στέλνουμε πρόταση, χωρίς δέσμευση.</p>
-      <div class="sp-cta__actions">
-        <a class="btn btn--accent" href="/#epikoinonia">Ζητήστε προσφορά</a>
-        <a class="btn btn--line" href="{TEL}">Καλέστε 211 218 6538</a>
-      </div>
-      <nav class="sp-more" aria-label="Άλλοι κλάδοι"><span>Και για:</span>{others}</nav>
-    </section>
+{SP.contact_section(url, p['paketo'], 'Ας φτιάξουμε το δικό σας site.', more)}
   </main>
-''' + page_foot()
+''' + page_foot(form=True)
 
 # ------------------------------------------------------------------ guides
 
