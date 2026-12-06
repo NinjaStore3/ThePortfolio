@@ -52,6 +52,97 @@ def text(s):
 def cta(paketo):
     return f'/?paketo={quote(paketo)}#epikoinonia'
 
+ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>'
+
+# ---------- the home page (index.html) is the one source for prices, package details and the contact form ----------
+
+def _one(pattern, s):
+    m = re.search(pattern, s, re.S)
+    assert m, f'index.html: no match for {pattern!r}'
+    return m.group(1) if m.lastindex == 1 else m.groups()
+
+def home_data():
+    src = (ROOT / 'index.html').read_text(encoding='utf-8')
+    plans = {}
+    for art in re.findall(r'<article class="plan[^"]*">(.*?)</article>', src, re.S):
+        price, once = _one(r'<p class="plan__price"><b>(.*?)</b>\s*(.*?)</p>', art)
+        yearly, yearly_when = _one(r'<p class="plan__monthly">\+ <b>(.*?)</b>\s*(.*?)</p>', art)
+        plans[_one(r'<p class="plan__label">(.*?)(?:<span|</p>)', art)] = dict(
+            price=price, once=once, value=int(re.sub(r'\D', '', price)), yearly=yearly, yearly_when=yearly_when,
+            free=_one(r'<p class="plan__free">(.*?)</p>', art), text=_one(r'<p class="plan__text">(.*?)</p>', art),
+            items=re.findall(r'<li>(.*?)</li>', _one(r'<ul class="checks plan__list">(.*?)</ul>', art)))
+    assert {'Βασικό', 'Πλήρες'} <= plans.keys(), plans.keys()
+    contact = _one(r'(<section class="contact" id="epikoinonia">.*?</section>)', src)
+    data = dict(
+        plans=plans,
+        incl_text=_one(r'<div class="incl__head">\s*<h3>.*?</h3>\s*<p>(.*?)</p>', src),
+        incl=re.findall(r'<li>(<svg.*?</svg>)<b>(.*?)</b><span>(.*?)</span></li>', _one(r'<ul class="incl__list" role="list">(.*?)</ul>', src)),
+        faq=dict(re.findall(r'<summary>(.*?)</summary>\s*<p>(.*?)</p>', _one(r'<section class="faq" id="erotiseis">(.*?)</section>', src))),
+        how=re.findall(r'<h3>(.*?)</h3>\s*<p>(.*?)</p>', _one(r'<ol class="how__steps">(.*?)</ol>', src)),
+        ready=_one(r'<li><b>Έτοιμο και στο κινητό</b><span>(.*?)</span></li>', src),   # «Σε 7 έως 10 ημέρες είστε online.»
+        contact_text=_one(r'<h2>.*?</h2>\s*<p>(.*?)</p>', contact),
+        tel_button=_one(r'(<a class="cbtn" href="tel:.*?</a>)', contact),
+        form=_one(r'(<form class="cform".*?</form>)', contact))
+    assert len(data['incl']) >= 5 and len(data['faq']) >= 4 and len(data['how']) == 3, 'index.html changed shape'
+    return data
+
+HOME = home_data()
+
+def contact_form(url, paketo):
+    """The home page's form, for another page: the page's address in the hidden «Σελίδα» field, its package preselected."""
+    f = re.sub(r'(name="redirect" value=")[^"]*', lambda m: m.group(1) + url + '#epikoinonia', HOME['form'])
+    f = re.sub(r'(name="Σελίδα" value=")[^"]*', lambda m: m.group(1) + url, f)
+    f = f.replace(' checked>', '>')
+    assert f.count(f'value="{paketo}">') == 1, f'no package «{paketo}» in the home form'
+    return f.replace(f'value="{paketo}">', f'value="{paketo}" checked>')
+
+def contact_section(url, paketo, title, more):
+    """The home page's «Επικοινωνία» block (text, phone button, form) at the end of a landing page."""
+    return f'''    <section class="contact" id="epikoinonia">
+      <div class="contact__intro">
+        <p class="kicker">Επικοινωνία</p>
+        <h2>{title}</h2>
+        <p>{HOME['contact_text']}</p>
+        <div class="contact__buttons">
+          {HOME['tel_button']}
+        </div>
+      </div>
+
+      {contact_form(url, paketo)}
+
+      <div class="contact__more">
+        {more}
+      </div>
+    </section>'''
+
+# ---------- demos (also used by the industry pages in content-pages.py) ----------
+
+DEMOS = {
+    '01-butcher': ('«Το Κοπίδι»', 'Κρεοπωλείο, με online παραγγελίες'),
+    '02-pediatrician': ('«Δρ. Μυρτώ Καλλέργη»', 'Παιδίατρος, με κλείσιμο ραντεβού'),
+    '03-dermatologist': ('«Αλκυόνη Δερματολογία»', 'Δερματολογικό ιατρείο'),
+    '04-hair': ('«Μετάξι hair studio»', 'Κομμωτήριο, με τιμοκατάλογο'),
+    '05-plumber': ('«Ροή Υδραυλικές Εργασίες»', 'Υδραυλικός, με μεγάλο κουμπί κλήσης'),
+    '06-aircon': ('«Ψύχρα Κλιματισμός»', 'Τεχνικός κλιματισμού, με πακέτα εποχής'),
+    '07-garage': ('«Πιστόνι Garage»', 'Συνεργείο, με εργασίες και τιμές'),
+    '08-physio': ('«Ανάταση Φυσικοθεραπεία»', 'Φυσικοθεραπευτήριο'),
+    '09-accountant': ('«Μέτρον Λογιστικές Υπηρεσίες»', 'Λογιστικό γραφείο'),
+    '10-groomer': ('«Αφράτο Grooming»', 'Grooming σκύλων, με τιμές ανά μέγεθος'),
+}
+DEMO_HINT = 'Πατήστε σε ένα δείγμα για να το δείτε ολόκληρο, σε υπολογιστή και σε κινητό.'
+
+def demo_card(slug):
+    name, kind = DEMOS[slug]
+    return (f'<a class="sp-demo" href="/demos/{slug}/" target="_blank" rel="noopener">'
+            f'<img src="/assets/shots/{slug}-desktop-thumb.webp" width="960" height="600" alt="Δείγμα: {text(name)}, {kind.lower()}" loading="lazy">'
+            f'<span><b>{name}</b><small>{kind}</small><em>Δείτε το δείγμα {ARROW}</em></span></a>')
+
+def device(slug):
+    return ('<div class="sp-device"><div class="sp-device__browser">'
+            f'<span class="stage__bar"><i></i><i></i><i></i><span class="stage__url">istoselidakias.gr/demos/<b>{slug}</b></span></span>'
+            f'<img src="/assets/shots/{slug}-desktop-thumb.webp" width="960" height="600" alt="" fetchpriority="high"></div>'
+            f'<span class="sp-device__phone"><img src="/assets/shots/{slug}-mobile-thumb.webp" width="390" height="844" alt=""></span></div>')
+
 # ---------- the visuals (same building blocks as the home page) ----------
 
 def v_calendar():
@@ -114,7 +205,7 @@ ALL = [('/kataskevi-eshop', 'E-shop &amp; ραντεβού'), ('/social-media', 
        ('/chatbot', 'Chatbot &amp; ψηφιακή γραμματεία'), ('/google-ads', 'Google Ads')]
 
 PAGES = [
-  dict(slug='kataskevi-eshop', crumb='E-shop', paketo='Πλήρες', service_type='Κατασκευή e-shop',
+  dict(slug='kataskevi-eshop', crumb='E-shop', paketo='Πλήρες', service_type='Κατασκευή e-shop', form=True,
     title='Κατασκευή e-shop από 450 € | Istoselidakias',
     desc='E-shop ή online ραντεβού για την επιχείρησή σας: καλάθι, πληρωμή με κάρτα ή αντικαταβολή, δικός σας πίνακας διαχείρισης. 450 €, χωρίς μηνιαία συνδρομή.',
     kicker='E-shop &amp; online ραντεβού',
@@ -265,6 +356,7 @@ INDUSTRY = {'istoselida-gia-iatreio': 'Ιατρεία', 'istoselida-gia-kommotir
             'istoselida-gia-logistiko-grafeio': 'Λογιστικά γραφεία', 'istoselida-gia-fysikotherapeftirio': 'Φυσικοθεραπευτήρια',
             'istoselida-gia-texnikous': 'Τεχνικοί', 'istoselida-gia-katastima': 'Καταστήματα', 'istoselida-gia-pet-grooming': 'Pet grooming'}
 FOR = {
+    'kataskevi-istoselidas': ('Για κάθε επιχείρηση που θέλει να τη βρίσκουν εύκολα και να την καλούν.', list(INDUSTRY)),
     'kataskevi-eshop': ('Για κάθε επιχείρηση που πουλάει προϊόντα ή δουλεύει με ραντεβού.',
                         ['istoselida-gia-katastima', 'istoselida-gia-pet-grooming', 'istoselida-gia-iatreio', 'istoselida-gia-kommotirio', 'istoselida-gia-fysikotherapeftirio']),
     'social-media': ('Ταιριάζει σε κάθε επιχείρηση που έχει κάτι να δείξει: τη δουλειά της, τα προϊόντα της, ένα «πριν και μετά».',
@@ -294,6 +386,41 @@ MORE_FAQ = {
 GUIDE_LINKS = [('/odigoi/poso-kostizei-mia-istoselida', 'Πόσο κοστίζει μια ιστοσελίδα'), ('/odigoi/google-maps-gia-epixeiriseis', 'Google Maps για επιχειρήσεις'),
                ('/odigoi/ti-prepei-na-exei-ena-site', 'Τι πρέπει να έχει ένα site')]
 
+# ---------- /kataskevi-istoselidas: the Βασικό package. Every price, package detail and timeline comes from index.html ----------
+B, F = HOME['plans']['Βασικό'], HOME['plans']['Πλήρες']
+DAYS = re.search(r'\d+ έως \d+ ημέρες', HOME['ready']).group(0)          # «7 έως 10 ημέρες»
+FIRST_YEAR = dict((b, s) for _, b, s in HOME['incl'])['Ο πρώτος χρόνος']   # domain, hosting, SSL included the first year
+plain = lambda s: s.replace('&nbsp;', ' ')
+
+YEARLY, SINCE = B['yearly_when'].split(', ')                              # «ετησίως», «από τον 2ο χρόνο»
+INCL_BASIC = ('      <div class="incl">\n'
+              '        <div class="incl__head"><ul class="checks">' + ''.join(f'<li>{i}</li>' for i in B['items']) + '</ul></div>\n'
+              '        <ul class="incl__list" role="list">\n'
+              + '\n'.join(f'          <li>{svg}<b>{b}</b><span>{d}</span></li>' for svg, b, d in HOME['incl']) +
+              '\n        </ul>\n      </div>')
+
+PAGES.append(dict(slug='kataskevi-istoselidas', crumb='Κατασκευή ιστοσελίδας', paketo='Βασικό', service_type='Κατασκευή ιστοσελίδας', form=True,
+    title=f'Κατασκευή ιστοσελίδας {plain(B["price"])} {B["once"]} | Istoselidakias',
+    desc=(f'Κατασκευή ιστοσελίδας με {plain(B["price"])} {B["once"]}, {B["free"].lower()}. '
+          f'Domain, φιλοξενία, SSL, Google Maps και βασικό SEO. Έτοιμη σε {DAYS}.'),
+    kicker='Βασικό πακέτο',
+    h1=f'Κατασκευή ιστοσελίδας με {B["price"]}, {B["free"].lower()}.',
+    lead=(f'{B["text"]} Γράφουμε τα κείμενα μαζί σας, στήνουμε domain, hosting και προφίλ στο Google Maps, '
+          f'και {HOME["ready"][0].lower()}{HOME["ready"][1:]}'),
+    from_=f'{SINCE[0].upper()}{SINCE[1:]}: {B["yearly"]} {YEARLY}', visual=lambda: device('05-plumber'),
+    feats_title='Τι περιλαμβάνει το Βασικό πακέτο.', incl=INCL_BASIC, incl_intro=HOME['incl_text'], feats=[],
+    demos=['05-plumber', '04-hair', '09-accountant'],
+    prices_intro='Πληρώνετε μία φορά την κατασκευή. Χωρίς μηνιαία συνδρομή.',
+    prices=[('Βασικό πακέτο', B['items'][0], B['price'], B['once'], B['value']),
+            ('Από τον 2ο χρόνο', 'Domain, φιλοξενία και SSL', B['yearly'], YEARLY, None),
+            ('Πλήρες πακέτο', 'E-shop ή online ραντεβού, με πίνακα διαχείρισης', F['price'], F['once'], None)],
+    note=FIRST_YEAR,
+    links=[('/kataskevi-eshop', 'Περισσότερα για το e-shop')],
+    steps=HOME['how'],
+    faq=[(q, HOME['faq'][q]) for q in ('Πόσο κοστίζει η κατασκευή μιας ιστοσελίδας;', 'Σε πόσο καιρό είναι έτοιμο το site;',
+                                       'Πώς κάνω αλλαγές;', 'Τι γίνεται αν σταματήσω;')],
+    cta_title='Ας φτιάξουμε το δικό σας site.', cta_text=''))
+
 PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2.6 9.5 2l1.9 4.6-2.3 1.6a12 12 0 0 0 6.7 6.7l1.6-2.3 4.6 1.9-.6 2.9c-.2 1.1-1.2 1.9-2.3 1.9C10 19.3 4.7 14 4.7 4.9c0-1.1.8-2.1 1.9-2.3z"/></svg>'
 
 FOOTER = '''  <footer class="foot">
@@ -316,6 +443,8 @@ FOOTER = '''  <footer class="foot">
     </div>
   </footer>'''
 
+FORM_JS = '\n  <script src="/assets/form.js" defer></script>'
+
 def services_links(current=None):
     return ''.join(f'<a href="{u}"{" aria-current=\"page\"" if u == current else ""}>{n}</a>' for u, n in ALL)
 
@@ -329,11 +458,43 @@ def page(p):
     feats = '\n'.join(f'        <li>{icon(i)}<b>{t}</b><span>{d}</span></li>' for i, t, d in p['feats'])
     rows = '\n'.join(f'            <li class="svc__row"><span><b>{n}</b><small>{d}</small></span><em>{pr}{f"<small>{per}</small>" if per else ""}</em></li>'
                      for n, d, pr, per, _ in p['prices'])
-    links = ''.join(f'<a href="{u}">{t} <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>' for u, t in p['links'])
+    links = ''.join(f'<a href="{u}">{t} {ARROW}</a>' for u, t in p['links'])
     links = f'\n          <p class="sp-links">{links}</p>' if links else ''
     steps = '\n'.join(f'        <li><b>{t}</b><span>{d}</span></li>' for t, d in p['steps'])
     faq = '\n'.join(f'        <details>\n          <summary>{q}</summary>\n          <p>{a}</p>\n        </details>' for q, a in p['faq'])
-    more = ''.join(f'<a href="{u}">{n}</a>' for u, n in ALL if u != '/' + p['slug']) + '<a href="/#paketa">Ιστοσελίδες</a>'
+    more = ''.join(f'<a href="{u}">{n}</a>' for u, n in ALL if u != '/' + p['slug'])
+    if p['slug'] != 'kataskevi-istoselidas':
+        more += '<a href="/kataskevi-istoselidas">Ιστοσελίδες</a>'
+    more_navs = (f'<nav class="sp-more" aria-label="Άλλες υπηρεσίες"><span>Δείτε και:</span>{more}</nav>\n'
+                 f'      <nav class="sp-more" aria-label="Οδηγοί"><span>Οδηγοί:</span>{guides}</nav>')
+    form = p.get('form')
+    contact = '#epikoinonia' if form else cta(p['paketo'])
+    if p.get('incl'):   # the home page's «what's included» block instead of the feature cards
+        feats_block = f'      <p class="sp-intro">{p["incl_intro"]}</p>\n{p["incl"]}'
+    else:
+        feats_block = f'      <ul class="sp-feats">\n{feats}\n      </ul>'
+    demos = ''
+    if p.get('demos'):
+        n = len(p['demos'])
+        demos = f'''
+    <section class="sp-sec">
+      <h2>Δείγματα από τη δουλειά μας.</h2>
+      <p class="sp-intro">{DEMO_HINT}</p>
+      <div class="sp-demos{' sp-demos--3' if n == 3 else ''}">{''.join(demo_card(s) for s in p['demos'])}</div>
+    </section>
+'''
+    if form:
+        closing = contact_section(url, p['paketo'], p['cta_title'], more_navs)
+    else:
+        closing = f'''    <section class="sp-cta">
+      <h2>{p['cta_title']}</h2>
+      <p>{p['cta_text']}</p>
+      <div class="sp-cta__actions">
+        <a class="btn btn--accent" href="{contact}">Ζητήστε προσφορά</a>
+        <a class="btn btn--line" href="{TEL}">Καλέστε 211 218 6538</a>
+      </div>
+      {more_navs}
+    </section>'''
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'ProfessionalService', '@id': f'{SITE}/#business', 'name': 'Istoselidakias', 'url': f'{SITE}/',
          'telephone': '+30 211 218 6538', 'image': f'{SITE}/assets/og-image.jpg?v=4', 'priceRange': '90 € – 690 €',
@@ -386,7 +547,7 @@ def page(p):
       <a class="brand" href="/"><img src="/assets/logo.svg" width="256" height="48" alt="Istoselidakias"></a>
       <div class="top__end">
         <a class="top__phone" href="{TEL}" aria-label="Τηλέφωνο 211 218 6538">{PHONE_SVG}<span>211 218 6538</span></a>
-        <a class="btn btn--ink btn--sm" href="{cta(p['paketo'])}">Επικοινωνία</a>
+        <a class="btn btn--ink btn--sm" href="{contact}">Επικοινωνία</a>
       </div>
     </div>
   </header>
@@ -400,7 +561,7 @@ def page(p):
         <p class="sp-hero__lead">{p['lead']}</p>
         <p class="sp-from">{p['from_']}</p>
         <div class="sp-hero__actions">
-          <a class="btn btn--accent" href="{cta(p['paketo'])}">Ζητήστε προσφορά</a>
+          <a class="btn btn--accent" href="{contact}">Ζητήστε προσφορά</a>
           <a class="btn btn--line" href="{TEL}">Καλέστε 211 218 6538</a>
         </div>
       </div>
@@ -409,11 +570,9 @@ def page(p):
 
     <section class="sp-sec">
       <h2>{p['feats_title']}</h2>
-      <ul class="sp-feats">
-{feats}
-      </ul>
+{feats_block}
     </section>
-
+{demos}
     <section class="sp-sec">
       <h2>Για ποιες επιχειρήσεις ταιριάζει.</h2>
       <p class="sp-intro">{for_text}</p>
@@ -458,21 +617,12 @@ def page(p):
       </div>
     </section>
 
-    <section class="sp-cta">
-      <h2>{p['cta_title']}</h2>
-      <p>{p['cta_text']}</p>
-      <div class="sp-cta__actions">
-        <a class="btn btn--accent" href="{cta(p['paketo'])}">Ζητήστε προσφορά</a>
-        <a class="btn btn--line" href="{TEL}">Καλέστε 211 218 6538</a>
-      </div>
-      <nav class="sp-more" aria-label="Άλλες υπηρεσίες"><span>Δείτε και:</span>{more}</nav>
-      <nav class="sp-more" aria-label="Οδηγοί"><span>Οδηγοί:</span>{guides}</nav>
-    </section>
+{closing}
   </main>
 
 {FOOTER.replace('{services}', services_links('/' + p['slug']))}
 
-  <script src="/assets/tags.js" defer></script>
+  <script src="/assets/tags.js" defer></script>{FORM_JS if form else ''}
 </body>
 </html>
 '''

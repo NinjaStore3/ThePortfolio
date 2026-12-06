@@ -730,7 +730,11 @@ button.svc__row[aria-pressed="true"] em { color: var(--accent-dark); }
 .guide-card span { color: var(--ink-2); font-size: .98rem; }
 .guide-card em { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-dark); font-style: normal; font-weight: 600; }
 .article + .sp-cta { margin-top: 8px; }
-@media (min-width: 760px) { .sp-demos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 760px) { .sp-demos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sp-demos--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* landing pages: the «what's included» block from the home page, and the contact form that closes the page */
+.sp-sec .incl__head .checks { font-weight: 500; }
+.contact__more { grid-column: 1 / -1; }
+@media (min-width: 1024px) { .contact__more > .sp-more:first-child { margin-top: -32px; } }
 @media (min-width: 1024px) { .article { padding: 40px 32px 64px; } }
 
 /* «Δείτε πώς χτίζεται ένα site»: plays on a loop while the section is on screen. main.js adds
