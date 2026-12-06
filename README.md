@@ -17,8 +17,13 @@ Plain HTML + CSS, a few lines of vanilla JS, no build step. All copy is in Greek
 ├─ scripts/screenshots.mjs  regenerates assets/shots with Playwright
 ├─ scripts/bust-cache.mjs   adds ?v=<hash> to CSS/JS links (npm run bust)
 ├─ scripts/og-image.mjs     renders assets/og-image.jpg, the link preview image
+├─ scripts/google-tag.html  the Google tag with Consent Mode v2 (the only copy)
+├─ scripts/add-google-tag.mjs  puts it in the <head> of every page (npm run tag)
+├─ scripts/service-pages.py generates the 5 service pages
+├─ scripts/content-pages.py generates the 8 industry pages and odigoi/ (guides)
+├─ tools/                   social media material (intro video, Instagram posts), noindex
 ├─ _headers, robots.txt     Cloudflare Pages (robots.txt points to sitemap.xml)
-├─ sitemap.xml              portfolio page only (demos are noindex)
+├─ sitemap.xml              every indexable page (demos and tools/ are noindex)
 └─ PHOTOS.md                photo sources (Unsplash License)
 ```
 
@@ -56,21 +61,25 @@ npm run shots -- 04-hair 10-groomer # only some
 Desktop: 1440×900 viewport, mobile: 390×844 (2× pixel density), both full page, WebP.
 The script also writes `-thumb` versions (top of the page) for the portfolio cards, and smaller full-page `-hero` versions (1120px / 440px wide) that the hero showcase and the card hover scroll use. Extra pages such as the e-shop example are listed in `EXTRA_PAGES` in the script.
 
-## Google Ads / Analytics
+## Google Ads (conversion tracking)
 
-`assets/tags.js` holds the Google tag IDs (`googleAds`, `ga4`) and the Google Ads conversion labels (`lead` = form sent, `call` = tap on the phone number). While they are empty nothing loads and no cookie banner is shown. Once an ID is filled in:
+- **The tag.** `scripts/google-tag.html` holds the Google tag (AW-18576739572). It sets Consent Mode v2 to `denied` for `ad_storage`, `ad_user_data`, `ad_personalization` and `analytics_storage` before its `config` call. If the visitor accepted on an earlier visit, it restores that choice first.
+- **Adding it to pages.** `npm run tag` puts the tag right after `<meta charset>` in every page, demos included but not `tools/`. The two page generators run it themselves. To change the tag, edit `scripts/google-tag.html` and run `npm run tag`; don't edit the copies in the pages.
+- **Consent banner.** `assets/tags.js` shows the cookie banner, with «Αποδοχή» and «Απόρριψη» given the same weight. The choice is stored in `localStorage`, and «Ρυθμίσεις cookies» in the footer reopens the banner. The choice updates consent to `granted` or `denied`.
+- **Conversions.** `assets/tags.js` also holds the conversion labels:
+  - `call` (`EC0LCP_b_LgdEPSZippF`) fires on any tap on a `tel:` link, through one click listener on `document`.
+  - `lead` (`mJKcCPzb_LgdEPSZippF`) is sent by `assets/main.js` only after Web3Forms answers success.
+- **Ad blockers.** Every `gtag` call is guarded with `typeof gtag === 'function'`, so the site keeps working when the tag is blocked.
+- **Verify.** Use Tag Assistant, or DevTools → Network filtered on `googleadservices` or `ccm`, and look for the label. In those requests, `gcs=G100` means consent is denied and `G111` means it was granted.
 
-- a cookie banner asks for consent (Αποδοχή / Απόρριψη, same weight) and the choice is stored in `localStorage`;
-- the Google tag loads only after «Αποδοχή» (Consent Mode v2 set to granted);
-- «Ρυθμίσεις cookies» appears in the footer to change the choice.
-
-Run `npm run bust` after editing it.
+Run `npm run bust` after editing `tags.js` or `main.js`.
 
 ## SEO
 
-- `<title>`/description target «κατασκευή ιστοσελίδων / e-shop» for all of Greece (no single city); the share preview (`og:title`) is «Istoselidakias – Κατασκευή ιστοσελίδων & διαφήμιση».
+- `<title>`/description target «κατασκευή ιστοσελίδων / e-shop» for all of Greece (no single city); the share preview (`og:title`) is «Istoselidakias – Ιστοσελίδες, social media, βίντεο & AI bots».
 - JSON-LD `@graph`: `WebSite`, `ProfessionalService` (phone, area served: Greece, offers with prices) and `FAQPage` (generated from the FAQ text; keep them in sync when the FAQ changes).
-- `sitemap.xml` lists the home page and the privacy policy; demos are `noindex`.
+- The landing pages each have their own title, description and JSON-LD: 5 service pages, 8 industry pages (built around the demos) and the guides in `odigoi/`. To change them, edit `scripts/service-pages.py` or `scripts/content-pages.py`, run it, then run `npm run bust`.
+- `sitemap.xml` lists every indexable page; demos and `tools/` are `noindex`.
 - `_headers` adds `X-Robots-Tag: noindex` on `*.pages.dev`, security headers and long caching for the versioned CSS/JS and fonts.
 - `404.html` (noindex) stops Cloudflare Pages from serving the home page for unknown URLs.
 
